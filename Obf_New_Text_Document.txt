@@ -1,6 +1,34 @@
 -- =========================================================================
--- HAVEN HUB // KAITUN GAG2 - FPS & STATUS MENU
+-- GROW A GARDEN 2 - HAVEN HUB (UPDATE: SUN BLOOM, FIRE FERN, POISON APPLE)
 -- =========================================================================
+
+local fullItemsList = {
+    "Carrot", "Tomato", "Apple", "Blueberry", "Strawberry", "Tulip",
+    "Banana", "Cactus", "Baby Cactus", "Corn", "Grape", "Mango", "Pineapple",
+    "Green Bean", "Coconut", "Acorn", "Cherry", "Dragon Fruit", "Glow Mushroom",
+    "Horned Melon", "Bamboo", "Poison Ivy", "Pomegranate", "Sunflower",
+    "Mushroom", "Poison Apple", "Venus Fly Trap", "Dragon's Breath",
+    "Ghost Pepper", "Moon Bloom", "Star Fruit", "Hypno Bloom",
+    "Sun Bloom", "Fire Fern"
+}
+
+-- Bật toàn bộ Kaitun tự động chạy ngầm ngay lập tức
+_G.harvest = true
+_G.sell = true
+_G.autosteal = true
+_G.autopickgold = true
+_G.autopickrainbow = true
+_G.autopickmega = true
+_G.autoplant = true
+_G.autoBuySeed = true
+_G.autolocknight = true
+
+_G.customSpeed = 24
+_G.customJump = 50
+_G.harvestfilter = "All"
+_G.sellTarget = "All"
+_G.plantmode = "Random Plot"
+_G.selldelay = 0
 
 local Players = game:GetService("Players")
 local LP = Players.LocalPlayer
@@ -17,139 +45,6 @@ local Lighting = game:GetService("Lighting")
 local VirtualUser = game:GetService("VirtualUser")
 local UserInputService = game:GetService("UserInputService")
 
-local fullItemsList = {
-    "Carrot", "Tomato", "Apple", "Blueberry", "Strawberry", "Tulip",
-    "Banana", "Cactus", "Baby Cactus", "Corn", "Grape", "Mango", "Pineapple",
-    "Green Bean", "Coconut", "Acorn", "Cherry", "Dragon Fruit", "Glow Mushroom",
-    "Horned Melon", "Bamboo", "Poison Ivy", "Pomegranate", "Sunflower",
-    "Mushroom", "Poison Apple", "Venus Fly Trap", "Dragon's Breath",
-    "Ghost Pepper", "Moon Bloom", "Star Fruit", "Hypno Bloom",
-    "Sun Bloom", "Fire Fern"
-}
-
--- B?t to�n b? Kaitun ch?y ng?m
-_G.harvest = true
-_G.sell = true
-_G.autosteal = true
-_G.autopickgold = true
-_G.autopickrainbow = true
-_G.autopickmega = true
-_G.autoplant = true
-_G.autoBuySeed = true
-_G.autolocknight = true
-
-_G.customSpeed = 24
-_G.customJump = 50
-
--- X�a UI cu n?u c�
-pcall(function()
-    local old = CoreGui:FindFirstChild("HavenCenterMenu")
-    if old then old:Destroy() end
-end)
-
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "HavenCenterMenu"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.IgnoreGuiInset = true
-pcall(function()
-    ScreenGui.Parent = CoreGui
-end)
-
--- Khung Menu Ch�nh ? Gi?a M�n H�nh
-local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 360, 0, 240)
-MainFrame.Position = UDim2.new(0.5, -180, 0.5, -120)
-MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
-MainFrame.BackgroundTransparency = 0.1
-MainFrame.BorderSizePixel = 0
-MainFrame.Parent = ScreenGui
-
-local MainCorner = Instance.new("UICorner")
-MainCorner.CornerRadius = UDim.new(0, 14)
-MainCorner.Parent = MainFrame
-
-local MainStroke = Instance.new("UIStroke")
-MainStroke.Color = Color3.fromRGB(0, 170, 255)
-MainStroke.Thickness = 2
-MainStroke.Parent = MainFrame
-
--- TI�U �? CH�NH: Haven hub kaitun gag2 (M�u xanh nu?c bi?n) ? gi?a m�n h�nh
-local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Size = UDim2.new(1, 0, 0, 45)
-TitleLabel.Position = UDim2.new(0, 0, 0, 20)
-TitleLabel.BackgroundTransparency = 1
-TitleLabel.TextColor3 = Color3.fromRGB(0, 170, 255)
-TitleLabel.TextSize = 22
-TitleLabel.Font = Enum.Font.GothamBold
-TitleLabel.Text = "Haven hub kaitun gag2"
-TitleLabel.TextXAlignment = Enum.TextXAlignment.Center
-TitleLabel.Parent = MainFrame
-
--- LINK DISCORD: ? du?i ti�u d?
-local DiscordLabel = Instance.new("TextLabel")
-DiscordLabel.Size = UDim2.new(1, 0, 0, 25)
-DiscordLabel.Position = UDim2.new(0, 0, 0, 65)
-DiscordLabel.BackgroundTransparency = 1
-DiscordLabel.TextColor3 = Color3.fromRGB(130, 180, 255)
-DiscordLabel.TextSize = 13
-DiscordLabel.Font = Enum.Font.Code
-DiscordLabel.Text = "https://discord.gg/hp25sHZ6dg"
-DiscordLabel.TextXAlignment = Enum.TextXAlignment.Center
-DiscordLabel.Parent = MainFrame
-
--- PH?N CHECK FPS: ? du?i link Discord
-local FpsLabel = Instance.new("TextLabel")
-FpsLabel.Size = UDim2.new(1, 0, 0, 35)
-FpsLabel.Position = UDim2.new(0, 0, 0, 100)
-FpsLabel.BackgroundTransparency = 1
-FpsLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
-FpsLabel.TextSize = 16
-FpsLabel.Font = Enum.Font.GothamBold
-FpsLabel.Text = "FPS: Calculating..."
-FpsLabel.TextXAlignment = Enum.TextXAlignment.Center
-FpsLabel.Parent = MainFrame
-
--- Th�m d�ng ph? tr?ng th�i Kaitun b�n du?i c�ng cho g?n g�ng
-local StatusLabel = Instance.new("TextLabel")
-StatusLabel.Size = UDim2.new(1, 0, 0, 30)
-StatusLabel.Position = UDim2.new(0, 0, 0, 155)
-StatusLabel.BackgroundTransparency = 1
-StatusLabel.TextColor3 = Color3.fromRGB(200, 200, 220)
-StatusLabel.TextSize = 12
-StatusLabel.Font = Enum.Font.Code
-StatusLabel.Text = "Status: Kaitun Running & Auto-Farming..."
-StatusLabel.TextXAlignment = Enum.TextXAlignment.Center
-StatusLabel.Parent = MainFrame
-
--- =========================================================================
--- LOGIC C?P NH?T FPS TH?I GIAN TH?C
--- =========================================================================
-local fpsUpdateTimer = 0
-local frameCount = 0
-
-RunService.RenderStepped:Connect(function(dt)
-    frameCount = frameCount + 1
-    fpsUpdateTimer = fpsUpdateTimer + dt
-    if fpsUpdateTimer >= 0.5 then
-        local currentFps = math.floor(frameCount / fpsUpdateTimer + 0.5)
-        FpsLabel.Text = "check fps: " .. tostring(currentFps) .. " FPS"
-        frameCount = 0
-        fpsUpdateTimer = 0
-    end
-end)
-
--- =========================================================================
--- C�C LU?NG KAITUN CH?Y NG?M (GI? NGUY�N T�NH NANG T? �?NG)
--- =========================================================================
-task.spawn(function()
-    pcall(function()
-        LP.Idled:Connect(function()
-            VirtualUser:CaptureController()
-            VirtualUser:ClickButton2(Vector2.new())
-        end)
-    end)
-end)
-
 local Networking = nil
 pcall(function()
     Networking = require(RS:WaitForChild("SharedModules"):WaitForChild("Networking"))
@@ -165,7 +60,291 @@ pcall(function()
     if hide then hide.Value = false end
 end)
 
--- V�ng l?p t?c d? & nh?y
+-- =========================================================================
+-- HỆ THỐNG ANTI AFK
+-- =========================================================================
+task.spawn(function()
+    pcall(function()
+        LP.Idled:Connect(function()
+            VirtualUser:CaptureController()
+            VirtualUser:ClickButton2(Vector2.new())
+        end)
+    end)
+end)
+
+-- =========================================================================
+-- TẠO GIAO DIỆN (SỬ DỤNG ĐÚNG ASSETID 80193814985945)
+-- =========================================================================
+pcall(function()
+    local old = CoreGui:FindFirstChild("HavenPureLogo")
+    if old then old:Destroy() end
+end)
+
+local LogoGui = Instance.new("ScreenGui")
+LogoGui.Name = "HavenPureLogo"
+LogoGui.ResetOnSpawn = false
+LogoGui.IgnoreGuiInset = true
+
+-- Nút Toggle Tròn Viền Neon (Góc dưới trái, cách đáy 100px)
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Size = UDim2.new(0, 52, 0, 52)
+ToggleButton.Position = UDim2.new(0, 25, 1, -100)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+ToggleButton.Text = ""
+ToggleButton.AutoButtonColor = false
+ToggleButton.ClipsDescendants = true
+ToggleButton.Parent = LogoGui
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(1, 0)
+ToggleCorner.Parent = ToggleButton
+
+local ToggleStroke = Instance.new("UIStroke")
+ToggleStroke.Color = Color3.fromRGB(0, 255, 204)
+ToggleStroke.Thickness = 2
+ToggleStroke.Parent = ToggleButton
+
+-- Ép buộc sử dụng chính xác ID người dùng yêu cầu với định dạng rbxassetid://
+local AvatarImage = Instance.new("ImageLabel")
+AvatarImage.Size = UDim2.new(1, 0, 1, 0)
+AvatarImage.Position = UDim2.new(0, 0, 0, 0)
+AvatarImage.BackgroundTransparency = 1
+AvatarImage.ScaleType = Enum.ScaleType.Crop
+AvatarImage.Image = "rbxassetid://80193814985945"
+AvatarImage.Parent = ToggleButton
+
+local ImageCorner = Instance.new("UICorner")
+ImageCorner.CornerRadius = UDim.new(1, 0)
+ImageCorner.Parent = AvatarImage
+
+-- Khung Menu Chính Phong Cách Cyberpunk
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 350, 0, 385)
+MainFrame.Position = UDim2.new(0.5, -175, 0.5, -192)
+MainFrame.BackgroundColor3 = Color3.fromRGB(12, 12, 18)
+MainFrame.BackgroundTransparency = 0.15
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = LogoGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(0, 255, 204)
+MainStroke.Thickness = 1.5
+MainStroke.Parent = MainFrame
+
+-- =========================================================================
+-- LOGIC KÉO THẢ NÚT AVATAR MƯỢT MÀ (DRAGGABLE)
+-- =========================================================================
+local dragging = false
+local dragInput, dragStart, startPos
+
+ToggleButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = ToggleButton.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+ToggleButton.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        ToggleButton.Position = UDim2.new(
+            startPos.X.Scale, 
+            startPos.X.Offset + delta.X, 
+            startPos.Y.Scale, 
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+local clickCheck = 0
+ToggleButton.MouseButton1Down:Connect(function()
+    clickCheck = tick()
+end)
+
+ToggleButton.MouseButton1Click:Connect(function()
+    if tick() - clickCheck < 0.25 then
+        MainFrame.Visible = not MainFrame.Visible
+    end
+end)
+
+-- Header Tiêu Đề
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, 0, 0, 28)
+TitleLabel.Position = UDim2.new(0, 0, 0, 10)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.TextColor3 = Color3.fromRGB(0, 255, 204)
+TitleLabel.TextSize = 19
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.Text = "HAVEN HUB // KAITUN"
+TitleLabel.Parent = MainFrame
+
+local SubTitleLabel = Instance.new("TextLabel")
+SubTitleLabel.Size = UDim2.new(1, 0, 0, 16)
+SubTitleLabel.Position = UDim2.new(0, 0, 0, 36)
+SubTitleLabel.BackgroundTransparency = 1
+SubTitleLabel.TextColor3 = Color3.fromRGB(160, 160, 190)
+SubTitleLabel.TextSize = 12
+SubTitleLabel.Font = Enum.Font.GothamMedium
+SubTitleLabel.Text = "GAG2 System by Hoang"
+SubTitleLabel.Parent = MainFrame
+
+local DiscordLabel = Instance.new("TextLabel")
+DiscordLabel.Size = UDim2.new(1, 0, 0, 16)
+DiscordLabel.Position = UDim2.new(0, 0, 0, 53)
+DiscordLabel.BackgroundTransparency = 1
+DiscordLabel.TextColor3 = Color3.fromRGB(114, 137, 218)
+DiscordLabel.TextSize = 11
+DiscordLabel.Font = Enum.Font.Code
+DiscordLabel.Text = "discord.gg/hp25sHZ6dg"
+DiscordLabel.Parent = MainFrame
+
+-- Container Trạng Thái
+local StatusContainer = Instance.new("Frame")
+StatusContainer.Size = UDim2.new(1, -24, 1, -85)
+StatusContainer.Position = UDim2.new(0, 12, 0, 75)
+StatusContainer.BackgroundTransparency = 1
+StatusContainer.Parent = MainFrame
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 4)
+UIListLayout.Parent = StatusContainer
+
+local function createStatusRow(text, order)
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, 0, 0, 18)
+    lbl.BackgroundTransparency = 1
+    lbl.TextColor3 = Color3.fromRGB(230, 230, 250)
+    lbl.TextSize = 12
+    lbl.Font = Enum.Font.Code
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Text = text
+    lbl.LayoutOrder = order
+    lbl.Parent = StatusContainer
+    return lbl
+end
+
+local ShecklesLabel = createStatusRow("🌿 Sheckles: 0", 1)
+local PetsLabel = createStatusRow("🐾 Pets: 0 / 3", 2)
+local PlantsLabel = createStatusRow("🌴 Plants: 0", 3)
+local FruitsLabel = createStatusRow("🍎 Fruits: 0", 4)
+
+local Line1 = Instance.new("Frame")
+Line1.Size = UDim2.new(1, 0, 0, 1)
+Line1.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+Line1.BorderSizePixel = 0
+Line1.LayoutOrder = 5
+Line1.Parent = StatusContainer
+
+local DealLabel = createStatusRow("💰 Status: Daily Deal available!", 6)
+local CollectedLabel = createStatusRow("📥 Collected: 0 / 10", 7)
+local PlantCountLabel = createStatusRow("🌱 Plant Count: 0 / 10", 8)
+
+local Line2 = Instance.new("Frame")
+Line2.Size = UDim2.new(1, 0, 0, 1)
+Line2.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+Line2.BorderSizePixel = 0
+Line2.LayoutOrder = 9
+Line2.Parent = StatusContainer
+
+local WeatherLabel1 = createStatusRow("🌈 Rainbow Moon: None", 10)
+local WeatherLabel2 = createStatusRow("☀️ Goldmoon: None", 11)
+local WeatherLabel3 = createStatusRow("🩸 Blood Moon: None", 12)
+local NightLabel = createStatusRow("🌙 Night: --", 13)
+
+pcall(function()
+    LogoGui.Parent = CoreGui
+end)
+
+-- Cập nhật thông tin thực tế liên tục
+task.spawn(function()
+    while true do
+        pcall(function()
+            local leaderstats = LP:FindFirstChild("leaderstats")
+            if leaderstats then
+                local sheckles = leaderstats:FindFirstChild("Sheckles") or leaderstats:FindFirstChild("Money") or leaderstats:FindFirstChild("Cash")
+                if sheckles then
+                    ShecklesLabel.Text = "🌿 Sheckles: " .. tostring(sheckles.Value)
+                end
+            end
+
+            local petCount = 0
+            local maxPets = 3
+            local petFolder = LP:FindFirstChild("Pets") or (LP:FindFirstChild("Inventory") and LP.Inventory:FindFirstChild("Pets")) or workspace:FindFirstChild("Pets")
+            if petFolder then
+                for _, p in ipairs(petFolder:GetChildren()) do
+                    if p:IsA("Model") or p:IsA("Folder") or p:IsA("BasePart") or p:IsA("Configuration") then
+                        petCount = petCount + 1
+                    end
+                end
+            end
+            PetsLabel.Text = "🐾 Pets: " .. tostring(petCount) .. " / " .. tostring(maxPets)
+
+            local plotId = LP:GetAttribute("PlotId")
+            local plot = plotId and workspace:FindFirstChild("Gardens") and workspace.Gardens:FindFirstChild("Plot" .. tostring(plotId))
+            if plot then
+                local plantsCount = 0
+                for _, obj in ipairs(plot:GetDescendants()) do
+                    if obj:IsA("Model") and (obj:GetAttribute("PlantId") or obj:FindFirstChildOfClass("ProximityPrompt")) then
+                        plantsCount = plantsCount + 1
+                    end
+                end
+                PlantsLabel.Text = "🌴 Plants: " .. tostring(plantsCount)
+                PlantCountLabel.Text = "🌱 Plant Count: " .. tostring(plantsCount) .. " / 10"
+            end
+
+            local clockTime = Lighting.ClockTime
+            local isNight = (clockTime >= 18 or clockTime < 6)
+            NightLabel.Text = "🌙 Night: " .. (isNight and "Active" or "Daytime")
+
+            local activeRainbow = false
+            local activeGold = false
+            local activeBlood = false
+
+            pcall(function()
+                local weatherFolder = workspace:FindFirstChild("Weather") or workspace:FindFirstChild("Events") or ReplicatedStorage:FindFirstChild("Weather")
+                if weatherFolder then
+                    for _, w in ipairs(weatherFolder:GetChildren()) do
+                        local wName = w.Name:lower()
+                        if wName:find("rainbow") then activeRainbow = true end
+                        if wName:find("gold") then activeGold = true end
+                        if wName:find("blood") then activeBlood = true end
+                    end
+                end
+                
+                if Lighting:GetAttribute("RainbowMoon") or Lighting:FindFirstChild("RainbowMoon") then activeRainbow = true end
+                if Lighting:GetAttribute("GoldMoon") or Lighting:FindFirstChild("GoldMoon") then activeGold = true end
+                if Lighting:GetAttribute("BloodMoon") or Lighting:FindFirstChild("BloodMoon") then activeBlood = true end
+            end)
+
+            WeatherLabel1.Text = "🌈 Rainbow Moon: " .. (activeRainbow and "Active (Live)" or "None")
+            WeatherLabel2.Text = "☀️ Goldmoon: " .. (activeGold and "Active (Live)" or "None")
+            WeatherLabel3.Text = "🩸 Blood Moon: " .. (activeBlood and "Active (Live)" or "None")
+        end)
+        task.wait(1)
+    end
+end)
+
+-- =========================================================================
+-- VÒNG LẶP ĐIỀU CHỈNH SPEED / JUMP
+-- =========================================================================
 task.spawn(function()
     while true do
         pcall(function()
@@ -183,7 +362,9 @@ task.spawn(function()
     end
 end)
 
--- Tween an to�n
+-- =========================================================================
+-- LOGIC DI CHUYỂN TWEEN AN TOÀN
+-- =========================================================================
 local SafeTweenSpeed = 45 
 local function tweento(targetPos)
     local char = LP.Character
@@ -230,7 +411,7 @@ local function tweento(targetPos)
     cleanup()
 end
 
-local function returnToHomePlot()
+function returnToHomePlot()
     local plotId = LP:GetAttribute("PlotId")
     if plotId and workspace:FindFirstChild("Gardens") then
         local garden = workspace.Gardens:FindFirstChild("Plot" .. tostring(plotId))
@@ -242,14 +423,17 @@ local function returnToHomePlot()
     tweento(Vector3.new(0, 10, 0))
 end
 
--- T? d?ng kh�a vu?n ban d�m
-task.spawn(function()
+-- =========================================================================
+-- LOGIC TỰ ĐỘNG KHÓA VƯỜN ĐÊM
+-- =========================================================================
+local function autoLockNightLoop()
     local lastState = nil
     while true do
         if _G.autolocknight then
             pcall(function()
                 local clockTime = Lighting.ClockTime
                 local isNight = (clockTime >= 18 or clockTime < 6)
+                
                 if isNight ~= lastState then
                     lastState = isNight
                     local plotId = LP:GetAttribute("PlotId")
@@ -261,18 +445,23 @@ task.spawn(function()
                             end
                         end)
                     end
+                    
                     if isNight then
-                        task.spawn(function() returnToHomePlot() end)
+                        task.spawn(function()
+                            returnToHomePlot()
+                        end)
                     end
                 end
             end)
         end
         task.wait(2)
     end
-end)
+end
 
--- Auto Steal
-task.spawn(function()
+-- =========================================================================
+-- LOGIC AUTO STEAL & HARVEST & SEED & SELL & RAINBOW/GOLD SEED
+-- =========================================================================
+local function autoStealLoop()
     while true do
         if _G.autosteal then
             pcall(function()
@@ -311,7 +500,7 @@ task.spawn(function()
         end
         task.wait(0.5)
     end
-end)
+end
 
 local function getSeedLocations()
     local seeds = {}
@@ -348,7 +537,8 @@ end
 
 local function forceCollectSeed(model)
     local prompt = model:FindFirstChildWhichIsA("ProximityPrompt") or model:FindFirstChildOfClass("ProximityPrompt")
-    if not prompt or not prompt.Enabled then return end
+    if not prompt or not prompt.Enabled then return false end
+    
     pcall(function()
         local oldDist = prompt.MaxActivationDistance
         prompt.MaxActivationDistance = math.huge
@@ -369,8 +559,7 @@ local function forceCollectSeed(model)
     end)
 end
 
--- Auto Pick Gold / Rainbow / Mega
-task.spawn(function()
+local function pickGoldLoop()
     while true do
         if _G.autopickgold then 
             local goldSeeds = getSpecialSeedLocations("Gold") 
@@ -385,9 +574,9 @@ task.spawn(function()
         end
         task.wait(0.5)
     end
-end)
+end
 
-task.spawn(function()
+local function pickRainbowLoop()
     while true do
         if _G.autopickrainbow then 
             local rainbowSeeds = getSpecialSeedLocations("Rainbow") 
@@ -402,9 +591,9 @@ task.spawn(function()
         end
         task.wait(0.5)
     end
-end)
+end
 
-task.spawn(function()
+local function pickMegaLoop()
     while true do
         if _G.autopickmega then 
             local megaSeeds = getSpecialSeedLocations("Mega") 
@@ -419,7 +608,7 @@ task.spawn(function()
         end
         task.wait(0.5)
     end
-end)
+end
 
 local function findRemote(keyword1, keyword2)
     local found = nil
@@ -437,9 +626,59 @@ local function findRemote(keyword1, keyword2)
     return found
 end
 
--- Harvest, Sell, Plant, Buy Seeds loops
+local cachedPlantRemote = nil
+local function plantAnyAvailableSeed(position)
+    local backpack = LP:FindFirstChildOfClass("Backpack")
+    local character = LP.Character
+    local containers = {backpack, character}
+    
+    local seedTool = nil
+    local detectedSeedName = nil
+    
+    for _, container in ipairs(containers) do
+        if container then
+            for _, tool in ipairs(container:GetChildren()) do
+                if tool:IsA("Tool") then
+                    local toolName = tool.Name
+                    local seedAttr1 = tool:GetAttribute("SeedTool")
+                    local seedAttr2 = tool:GetAttribute("Seed")
+                    
+                    if seedAttr1 or seedAttr2 or string.find(toolName:lower(), "seed") or string.find(toolName:lower(), "packet") then
+                        seedTool = tool
+                        detectedSeedName = seedAttr1 or seedAttr2 or toolName
+                        break
+                    end
+                end
+            end
+        end
+        if seedTool then break end
+    end
+    
+    if not seedTool then return false end
+    
+    pcall(function()
+        if Networking and Networking.Plant and Networking.Plant.PlantSeed then
+            Networking.Plant.PlantSeed:Fire(position, detectedSeedName, seedTool)
+        elseif Networking and Networking.Garden and Networking.Garden.PlantSeed then
+            Networking.Garden.PlantSeed:Fire(position, detectedSeedName, seedTool)
+        else
+            if not cachedPlantRemote then
+                cachedPlantRemote = findRemote("plant", "seed") or findRemote("plant")
+            end
+            if cachedPlantRemote then
+                if cachedPlantRemote:IsA("RemoteEvent") then
+                    cachedPlantRemote:FireServer(position, detectedSeedName, seedTool)
+                elseif cachedPlantRemote:IsA("RemoteFunction") then
+                    cachedPlantRemote:InvokeServer(position, detectedSeedName, seedTool)
+                end
+            end
+        end
+    end)
+    return true
+end
+
 local processingFruits = {}
-task.spawn(function()
+local function harvestLoop()
     while true do
         if _G.harvest then
             pcall(function()
@@ -480,9 +719,9 @@ task.spawn(function()
         end
         task.wait(0.1)
     end
-end)
+end
 
-task.spawn(function()
+local function sellLoop()
     while true do
         if _G.sell then
             pcall(function()
@@ -490,57 +729,17 @@ task.spawn(function()
                     Networking.NPCS.SellAll:Fire()
                 else
                     local sellRemote = findRemote("sell", "all") or findRemote("sell")
-                    if sellRemote then sellRemote:FireServer() end
+                    if sellRemote then
+                        sellRemote:FireServer()
+                    end
                 end
             end)
         end
         task.wait(0.5)
     end
-end)
-
-local cachedPlantRemote = nil
-local function plantAnyAvailableSeed(position)
-    local backpack = LP:FindFirstChildOfClass("Backpack")
-    local character = LP.Character
-    local containers = {backpack, character}
-    local seedTool = nil
-    local detectedSeedName = nil
-    
-    for _, container in ipairs(containers) do
-        if container then
-            for _, tool in ipairs(container:GetChildren()) do
-                if tool:IsA("Tool") then
-                    local toolName = tool.Name
-                    local seedAttr1 = tool:GetAttribute("SeedTool")
-                    local seedAttr2 = tool:GetAttribute("Seed")
-                    if seedAttr1 or seedAttr2 or string.find(toolName:lower(), "seed") or string.find(toolName:lower(), "packet") then
-                        seedTool = tool
-                        detectedSeedName = seedAttr1 or seedAttr2 or toolName
-                        break
-                    end
-                end
-            end
-        end
-        if seedTool then break end
-    end
-    if not seedTool then return false end
-    
-    pcall(function()
-        if Networking and Networking.Plant and Networking.Plant.PlantSeed then
-            Networking.Plant.PlantSeed:Fire(position, detectedSeedName, seedTool)
-        else
-            if not cachedPlantRemote then
-                cachedPlantRemote = findRemote("plant", "seed") or findRemote("plant")
-            end
-            if cachedPlantRemote then
-                cachedPlantRemote:FireServer(position, detectedSeedName, seedTool)
-            end
-        end
-    end)
-    return true
 end
 
-task.spawn(function()
+local function autoPlantLoop()
     while true do
         if _G.autoplant then
             pcall(function()
@@ -550,7 +749,9 @@ task.spawn(function()
                     local plantAreas = CollectionService:GetTagged("PlantArea")
                     local plotPlantAreas = {}
                     for _, area in ipairs(plantAreas) do 
-                        if area:IsDescendantOf(plot) then table.insert(plotPlantAreas, area) end 
+                        if area:IsDescendantOf(plot) then 
+                            table.insert(plotPlantAreas, area) 
+                        end 
                     end
                     if #plotPlantAreas > 0 then
                         local area = plotPlantAreas[math.random(1, #plotPlantAreas)]
@@ -558,23 +759,25 @@ task.spawn(function()
                         local size = area.Size
                         local randX = pos.X + (math.random() - 0.5) * size.X
                         local randZ = pos.Z + (math.random() - 0.5) * size.Z
-                        plantAnyAvailableSeed(Vector3.new(randX, pos.Y + size.Y/2 + 0.1, randZ))
+                        local targetPos = Vector3.new(randX, pos.Y + size.Y/2 + 0.1, randZ)
+                        plantAnyAvailableSeed(targetPos)
                     end
                 end
             end)
         end
         task.wait(0.05)
     end
-end)
+end
 
 local cachedBuyRemote = nil
-task.spawn(function()
+local function buySeedLoop()
     while true do
         if _G.autoBuySeed then 
             pcall(function() 
                 for _, seedName in ipairs(fullItemsList) do
                     if not _G.autoBuySeed then break end
                     local success = false
+                    
                     if PacketModule then
                         local SeedPacket = PacketModule("PurchaseSeed") or PacketModule("BuySeed") or PacketModule("Seed")
                         if SeedPacket and type(SeedPacket) == "table" and SeedPacket.Fire then
@@ -585,16 +788,25 @@ task.spawn(function()
                             success = true
                         end
                     end
+                    
                     if Networking and Networking.Shop and Networking.Shop.BuySeed then
                         Networking.Shop.BuySeed:Fire(seedName)
                         success = true
+                    elseif Networking and Networking.Seeds and Networking.Seeds.Buy then
+                        Networking.Seeds.Buy:Fire(seedName)
+                        success = true
                     end
+
                     if not success then
                         if not cachedBuyRemote then
                             cachedBuyRemote = findRemote("purchase", "seed") or findRemote("buy", "seed") or findRemote("seed")
                         end
                         if cachedBuyRemote then
-                            cachedBuyRemote:FireServer(seedName)
+                            if cachedBuyRemote:IsA("RemoteEvent") then
+                                cachedBuyRemote:FireServer(seedName)
+                            elseif cachedBuyRemote:IsA("RemoteFunction") then
+                                cachedBuyRemote:InvokeServer(seedName)
+                            end
                         end
                     end
                     task.wait(0.2)
@@ -603,4 +815,15 @@ task.spawn(function()
         end
         task.wait(2)
     end
-end)
+end
+
+-- Khởi chạy toàn bộ luồng Kaitun tự động ngầm
+task.spawn(harvestLoop)
+task.spawn(sellLoop)
+task.spawn(autoPlantLoop)
+task.spawn(buySeedLoop)
+task.spawn(autoStealLoop)
+task.spawn(pickGoldLoop)
+task.spawn(pickRainbowLoop)
+task.spawn(pickMegaLoop)
+task.spawn(autoLockNightLoop)
